@@ -50,14 +50,13 @@ export const DiscordBlock: BlockConfig<DiscordResponse> = {
         value: ['discord_send_message', 'discord_get_messages', 'discord_get_server'],
       },
     },
-    // Manual server ID input (advanced mode)
+    // Manual server ID input 
     {
       id: 'manualServerId',
       title: 'Server ID',
       type: 'short-input',
       layout: 'full',
       placeholder: 'Enter Discord server ID',
-      mode: 'advanced',
       condition: {
         field: 'operation',
         value: ['discord_send_message', 'discord_get_messages', 'discord_get_server'],
@@ -76,14 +75,13 @@ export const DiscordBlock: BlockConfig<DiscordResponse> = {
       mode: 'basic',
       condition: { field: 'operation', value: ['discord_send_message', 'discord_get_messages'] },
     },
-    // Manual channel ID input (advanced mode)
+    // Manual channel ID input
     {
       id: 'manualChannelId',
       title: 'Channel ID',
       type: 'short-input',
       layout: 'full',
       placeholder: 'Enter Discord channel ID',
-      mode: 'advanced',
       condition: { field: 'operation', value: ['discord_send_message', 'discord_get_messages'] },
     },
     {

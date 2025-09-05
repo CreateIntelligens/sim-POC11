@@ -4,17 +4,15 @@
   "private": true,
   "license": "Apache-2.0",
   "engines": {
-    "bun": ">=1.2.13",
     "node": ">=20.0.0"
   },
   "scripts": {
-    "dev": "next dev --turbo --port 3000",
+    "dev": "next dev --turbo --port ${PORT:-3000}",
     "dev:classic": "next dev",
     "dev:sockets": "bun run socket-server/index.ts",
     "dev:full": "concurrently -n \"NextJS,Realtime\" -c \"cyan,magenta\" \"bun run dev\" \"bun run dev:sockets\"",
     "build": "next build --turbopack",
-    "start": "next start",
-    "prepare": "cd ../.. && bun husky",
+    "start": "NODE_OPTIONS='--max-old-space-size=4096' next start",
     "db:push": "bunx drizzle-kit push",
     "db:studio": "bunx drizzle-kit studio",
     "db:migrate": "bunx drizzle-kit migrate",

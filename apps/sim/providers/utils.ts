@@ -603,7 +603,32 @@ export function getApiKey(provider: string, model: string, userProvidedKey?: str
     }
   }
 
-  // For all other cases, require user-provided key
+  // For self-hosted environments, try to use server environment variables first
+  // before requiring user-provided key
+  const { getEnv } = require('@/lib/env')
+  
+  if (provider === 'openai') {
+    const serverKey = getEnv('OPENAI_API_KEY')
+    if (serverKey) {
+      return serverKey
+    }
+  }
+  
+  if (provider === 'google') {
+    const serverKey = getEnv('GEMINI_API_KEY')
+    if (serverKey) {
+      return serverKey
+    }
+  }
+  
+  if (provider === 'anthropic') {
+    const serverKey = getEnv('ANTHROPIC_API_KEY')
+    if (serverKey) {
+      return serverKey
+    }
+  }
+  
+  // If no server key found, require user-provided key
   if (!hasUserKey) {
     throw new Error(`API key is required for ${provider} ${model}`)
   }

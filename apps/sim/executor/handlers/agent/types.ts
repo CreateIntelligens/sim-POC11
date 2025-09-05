@@ -8,6 +8,7 @@ export interface AgentInputs {
   temperature?: number
   maxTokens?: number
   apiKey?: string
+  customApiKey?: string
   azureEndpoint?: string
   azureApiVersion?: string
   reasoningEffort?: string

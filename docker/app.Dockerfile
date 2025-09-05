@@ -1,65 +1,43 @@
 # ========================================
-# Base Stage: Alpine Linux with Bun
+# Development-Optimized Dockerfile  
 # ========================================
-FROM oven/bun:alpine AS base
+FROM node:20-alpine AS base
 
-# ========================================
-# Dependencies Stage: Install Dependencies
-# ========================================
-FROM base AS deps
-RUN apk add --no-cache libc6-compat
+# Install system dependencies and Bun for package management
+RUN apk add --no-cache libc6-compat curl unzip bash && \
+    curl -fsSL https://bun.sh/install | bash && \
+    ln -s /root/.bun/bin/bun /usr/local/bin/bun
+
+# Set working directory
 WORKDIR /app
 
-# Install turbo globally
-RUN bun install -g turbo
+# Install dependencies first (for better caching)
+COPY package.json bun.lock* ./
+COPY apps/sim/package.json ./apps/sim/
 
-COPY package.json bun.lock ./
-RUN mkdir -p apps
-COPY apps/sim/package.json ./apps/sim/package.json
+# Install all dependencies with Bun
+RUN bun install
 
-RUN bun install --omit dev --ignore-scripts
+# Copy all source files needed for build
+COPY apps/ ./apps/
+COPY packages/ ./packages/
 
-# ========================================
-# Builder Stage: Build the Application
-# ========================================
-FROM base AS builder
-WORKDIR /app
+# Install app-specific dependencies
+WORKDIR /app/apps/sim  
+RUN bun install
 
-# Install turbo globally in builder stage
-RUN bun install -g turbo
-
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-
-# Installing with full context to prevent missing dependencies error
-RUN bun install --omit dev --ignore-scripts
-
-# Required for standalone nextjs build
-WORKDIR /app/apps/sim
-RUN bun install sharp
-
-ENV NEXT_TELEMETRY_DISABLED=1 \
-    VERCEL_TELEMETRY_DISABLED=1 \
-    DOCKER_BUILD=1
-
-WORKDIR /app
+# Build the application (pre-compiled)
 RUN bun run build
 
-# ========================================
-# Runner Stage: Run the actual app
-# ========================================
-
-FROM base AS runner
+# Back to root for runtime
 WORKDIR /app
 
+# Production environment (but with volume mount for hot reload)
 ENV NODE_ENV=production
 
-COPY --from=builder /app/apps/sim/public ./apps/sim/public
-COPY --from=builder /app/apps/sim/.next/standalone ./
-COPY --from=builder /app/apps/sim/.next/static ./apps/sim/.next/static
-
+# Expose port
 EXPOSE 3000
-ENV PORT=3000 \
-    HOSTNAME="0.0.0.0"
 
-CMD ["bun", "apps/sim/server.js"]
+# Start with production mode (pre-compiled, fast startup)
+# Force production start even if volume mounted
+CMD ["sh", "-c", "cd apps/sim && NODE_ENV=production npm run start"]

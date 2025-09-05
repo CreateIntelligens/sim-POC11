@@ -49,8 +49,17 @@ git clone https://github.com/simstudioai/sim.git
 # Navigate to the project directory
 cd sim
 
+# Set up environment variables
+cp .env.example .env
+
+# Generate secure keys
+openssl rand -hex 32  # Copy this output for BETTER_AUTH_SECRET and ENCRYPTION_KEY
+
+# Edit .env file with your secure keys
+nano .env
+
 # Start Sim
-docker compose -f docker-compose.prod.yml up -d
+docker compose up --build -d
 ```
 
 Access the application at [http://localhost:3000/](http://localhost:3000/)

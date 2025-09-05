@@ -512,6 +512,111 @@ export function formatWebhookInput(
     }
   }
 
+  if (foundWebhook.provider === 'discord') {
+    // Discord webhook input formatting logic
+    const data = body?.data || body
+
+    if (data && data.content) {
+      const messageId = data.id || ''
+      const channelId = data.channel_id || ''
+      const guildId = data.guild_id || ''
+      const content = data.content || ''
+      const timestamp = data.timestamp || ''
+      const author = data.author || {}
+      const userId = author.id || ''
+      const username = author.username || ''
+      const discriminator = author.discriminator || ''
+      const avatar = author.avatar || ''
+
+      // Create message object
+      const messageObj = {
+        id: messageId,
+        content: content,
+        channelId: channelId,
+        guildId: guildId,
+        timestamp: timestamp,
+        type: data.type || 'DEFAULT',
+        raw: data,
+      }
+
+      // Create author object
+      const authorObj = {
+        id: userId,
+        username: username,
+        discriminator: discriminator,
+        avatar: avatar,
+        isBot: author.bot || false,
+      }
+
+      // Create channel object (basic info)
+      const channelObj = {
+        id: channelId,
+        guildId: guildId,
+      }
+
+      return {
+        input: content, // Primary workflow input - the message content
+
+        // Top-level properties for backward compatibility
+        message: messageObj,
+        author: authorObj,
+        channel: channelObj,
+        user: authorObj, // Alternative name for author
+        text: content,
+
+        // Nested structure for discord.message.text syntax
+        discord: {
+          message: messageObj,
+          author: authorObj,
+          channel: channelObj,
+          guild: {
+            id: guildId,
+          },
+        },
+        webhook: {
+          data: {
+            provider: 'discord',
+            path: foundWebhook.path || '',
+            providerConfig: foundWebhook.providerConfig,
+            payload: body,
+            headers: Object.fromEntries(request.headers.entries()),
+            method: request.method,
+          },
+        },
+        workflowId: foundWorkflow.id,
+      }
+    }
+
+    // Fallback for unknown Discord event types
+    logger.warn('Unknown Discord event type', {
+      type: body?.type,
+      hasData: !!body?.data,
+      bodyKeys: Object.keys(body || {}),
+    })
+
+    return {
+      input: 'Discord event received',
+      discord: {
+        event: {
+          type: body?.type || 'unknown',
+          data: body?.data || {},
+        },
+        raw: body,
+      },
+      webhook: {
+        data: {
+          provider: 'discord',
+          path: foundWebhook.path || '',
+          providerConfig: foundWebhook.providerConfig,
+          payload: body,
+          headers: Object.fromEntries(request.headers.entries()),
+          method: request.method,
+        },
+      },
+      workflowId: foundWorkflow.id,
+    }
+  }
+
   if (foundWebhook.provider === 'github') {
     // GitHub webhook input formatting logic
     const eventType = request.headers.get('x-github-event') || 'unknown'
@@ -736,6 +841,17 @@ export function verifyProviderWebhook(
       break
     }
     case 'microsoftteams':
+      break
+    case 'discord':
+      // Discord webhook verification - check for valid bot token if configured
+      if (providerConfig.botToken) {
+        const authHeader = request.headers.get('authorization')
+        const providedToken = authHeader?.startsWith('Bot ') ? authHeader.substring(4) : null
+        if (!providedToken || providedToken !== providerConfig.botToken) {
+          logger.warn(`[${requestId}] Unauthorized Discord webhook access attempt - invalid bot token`)
+          return new NextResponse('Unauthorized', { status: 401 })
+        }
+      }
       break
     case 'generic':
       if (providerConfig.requireAuth) {

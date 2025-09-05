@@ -58,6 +58,21 @@ export const auth = betterAuth({
     env.NEXT_PUBLIC_APP_URL,
     ...(env.NEXT_PUBLIC_VERCEL_URL ? [`https://${env.NEXT_PUBLIC_VERCEL_URL}`] : []),
     ...(env.NEXT_PUBLIC_SOCKET_URL ? [env.NEXT_PUBLIC_SOCKET_URL] : []),
+    // Allow localhost access for development
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    // Allow all local network IPs (192.168.x.x, 10.x.x.x, 172.x.x.x)
+    'http://192.168.*.*:3000',
+    'http://192.168.*.*:3002',
+    'http://10.*.*.*:3000',
+    'http://10.*.*.*:3002',
+    'http://172.*.*.*:3000',
+    'http://172.*.*.*:3002',
+    // Allow common local network patterns
+    ...(env.NEXT_PUBLIC_APP_URL?.startsWith('http://') ? [
+      env.NEXT_PUBLIC_APP_URL.replace('localhost', '*'),
+      env.NEXT_PUBLIC_APP_URL.replace(/:\d+$/, ':*'),
+    ] : []),
   ].filter(Boolean),
   database: drizzleAdapter(db, {
     provider: 'pg',

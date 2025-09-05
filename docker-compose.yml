@@ -1,15 +1,27 @@
 services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - '8890:8890'  # HTTP
+      - '8891:8891'  # HTTPS
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - simstudio
+      - realtime
+    restart: unless-stopped
+
   simstudio:
     build:
       context: .
       dockerfile: docker/app.Dockerfile
-    ports:
-      - '3000:3000'
-    deploy:
-      resources:
-        limits:
-          memory: 8G
+    # 不需要對外開放 port，只透過 Nginx 訪問
+    command: ["sh", "-c", "cd /app/apps/sim && NODE_ENV=production npm run start"]
     environment:
+      - NODE_ENV=production
+      - PORT=${APP_PORT:-3000}
+      - TZ=${TZ:-Asia/Taipei}
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-simstudio}
       - BETTER_AUTH_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
@@ -22,6 +34,17 @@ services:
       - RESEND_API_KEY=${RESEND_API_KEY:-placeholder}
       - OLLAMA_URL=${OLLAMA_URL:-http://localhost:11434}
       - NEXT_PUBLIC_SOCKET_URL=${NEXT_PUBLIC_SOCKET_URL:-http://localhost:3002}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    volumes:
+      - ./apps/sim/app:/app/apps/sim/app:cached
+      - ./apps/sim/components:/app/apps/sim/components:cached
+      - ./apps/sim/lib:/app/apps/sim/lib:cached
+      - ./apps/sim/providers:/app/apps/sim/providers:cached
+      - ./apps/sim/blocks:/app/apps/sim/blocks:cached
+      - ./apps/sim/tools:/app/apps/sim/tools:cached
+      - ./apps/sim/socket-server:/app/apps/sim/socket-server:cached
     depends_on:
       db:
         condition: service_healthy
@@ -31,8 +54,8 @@ services:
         condition: service_healthy
     healthcheck:
       test: ['CMD', 'wget', '--spider', '--quiet', 'http://127.0.0.1:3000']
-      interval: 90s
-      timeout: 5s
+      interval: 10s
+      timeout: 3s
       retries: 3
       start_period: 10s
 
@@ -41,48 +64,59 @@ services:
       context: .
       dockerfile: docker/realtime.Dockerfile
     environment:
+      - NODE_ENV=development
+      - TZ=${TZ:-Asia/Taipei}
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-simstudio}
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
       - BETTER_AUTH_URL=${BETTER_AUTH_URL:-http://localhost:3000}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-your_auth_secret_here}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    volumes:
+      - .:/app:cached
+      - /app/node_modules
+      - /app/apps/sim/node_modules
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
-    ports:
-      - '3002:3002'
-    deploy:
-      resources:
-        limits:
-          memory: 8G
+    # realtime 也不需要對外開放 port
     healthcheck:
       test: ['CMD', 'wget', '--spider', '--quiet', 'http://127.0.0.1:3002/health']
-      interval: 90s
-      timeout: 5s
+      interval: 10s
+      timeout: 3s
       retries: 3
-      start_period: 10s
+      start_period: 5s
 
   migrations:
     build:
       context: .
       dockerfile: docker/db.Dockerfile
     environment:
+      - TZ=${TZ:-Asia/Taipei}
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-simstudio}
+    volumes:
+      - .:/app:cached
+      - /app/node_modules
+      - /app/apps/sim/node_modules
     depends_on:
       db:
         condition: service_healthy
-    command: ['bun', 'run', 'db:migrate']
     restart: 'no'
 
   db:
     image: pgvector/pgvector:pg17
     restart: always
-    ports:
-      - '${POSTGRES_PORT:-5432}:5432'
+    # 資料庫只在容器內使用，不對外開放
+    # ports:
+    #   - '${POSTGRES_PORT:-5432}:5432'
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
       - POSTGRES_DB=${POSTGRES_DB:-simstudio}
+      - TZ=${TZ:-Asia/Taipei}
+      - PGTZ=${TZ:-Asia/Taipei}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -93,3 +127,7 @@ services:
 
 volumes:
   postgres_data:
+  sim_node_modules:
+  sim_app_node_modules:
+  sim_next_cache:
+  sim_next_build:

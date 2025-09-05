@@ -20,7 +20,15 @@ const roomManager = new RoomManager(io)
 io.use(authenticateSocket)
 
 const httpHandler = createHttpHandler(roomManager, logger)
-httpServer.on('request', httpHandler)
+httpServer.on('request', (req, res) => {
+  // Let Socket.IO handle its own requests
+  if (req.url?.startsWith('/socket.io/')) {
+    return // Socket.IO will handle this
+  }
+  
+  // Handle other HTTP requests
+  httpHandler(req, res)
+})
 
 process.on('uncaughtException', (error) => {
   logger.error('Uncaught Exception:', error)
@@ -48,17 +56,6 @@ io.on('connection', (socket: AuthenticatedSocket) => {
   logger.info(`New socket connection: ${socket.id}`)
 
   setupAllHandlers(socket, roomManager)
-})
-
-httpServer.on('request', (req, res) => {
-  logger.info(`🌐 HTTP Request: ${req.method} ${req.url}`, {
-    method: req.method,
-    url: req.url,
-    userAgent: req.headers['user-agent'],
-    origin: req.headers.origin,
-    host: req.headers.host,
-    timestamp: new Date().toISOString(),
-  })
 })
 
 io.engine.on('connection_error', (err) => {

@@ -246,18 +246,12 @@ Create a system prompt appropriately detailed for the request, using clear langu
       password: true,
       connectionDroppable: false,
       required: true,
-      // Hide API key for hosted models and Ollama models
-      condition: isHosted
-        ? {
-            field: 'model',
-            value: getHostedModels(),
-            not: true, // Show for all models EXCEPT those listed
-          }
-        : () => ({
-            field: 'model',
-            value: getCurrentOllamaModels(),
-            not: true, // Show for all models EXCEPT Ollama models
-          }),
+      // Show API key field for all models except Ollama models
+      condition: () => ({
+        field: 'model',
+        value: getCurrentOllamaModels(),
+        not: true,
+      }),
     },
     {
       id: 'azureEndpoint',

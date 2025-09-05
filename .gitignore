@@ -1,5 +1,8 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+# By CSL
+.claude
+
 # dependencies
 /node_modules
 /apps/**/node_modules
@@ -69,3 +72,7 @@ start-collector.sh
 
 ## Helm Chart Tests
 helm/sim/test
+
+# Unused packages and scripts (can be removed later)
+packages/
+scripts/
