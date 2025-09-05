@@ -138,10 +138,10 @@ export const DiscordBlock: BlockConfig<DiscordResponse> = {
         commonParams.botToken = params.botToken
 
         // Handle server ID (selector or manual)
-        const effectiveServerId = (params.serverId || params.manualServerId || '').trim()
+        const effectiveServerId = ((params.serverId && params.serverId.trim()) || (params.manualServerId && params.manualServerId.trim()) || '').trim()
 
         // Handle channel ID (selector or manual)
-        const effectiveChannelId = (params.channelId || params.manualChannelId || '').trim()
+        const effectiveChannelId = ((params.channelId && params.channelId.trim()) || (params.manualChannelId && params.manualChannelId.trim()) || '').trim()
 
         switch (params.operation) {
           case 'discord_send_message':

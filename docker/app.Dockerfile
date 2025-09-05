@@ -26,8 +26,8 @@ COPY packages/ ./packages/
 WORKDIR /app/apps/sim  
 RUN bun install
 
-# Build the application (pre-compiled)
-RUN bun run build
+# Build the application (pre-compiled) with increased memory
+RUN NODE_OPTIONS="--max-old-space-size=4096" bun run build
 
 # Back to root for runtime
 WORKDIR /app

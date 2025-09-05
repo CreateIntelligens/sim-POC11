@@ -232,10 +232,10 @@ export async function executeTool(
     }
 
     // For internal routes or when skipProxy is true, call the API directly
-    // Internal routes are automatically detected by checking if URL starts with /api/
+    // Internal routes are automatically detected by checking if URL starts with /api/ (relative paths only)
     const endpointUrl =
       typeof tool.request.url === 'function' ? tool.request.url(contextParams) : tool.request.url
-    const isInternalRoute = endpointUrl.startsWith('/api/')
+    const isInternalRoute = endpointUrl.startsWith('/api/') && !endpointUrl.startsWith('http')
 
     if (isInternalRoute || skipProxy) {
       const result = await handleInternalRequest(toolId, tool, contextParams)

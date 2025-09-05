@@ -42,8 +42,11 @@ export const discordSendMessageTool: ToolConfig<
   },
 
   request: {
-    url: (params: DiscordSendMessageParams) =>
-      `https://discord.com/api/v10/channels/${params.channelId}/messages`,
+    url: (params: DiscordSendMessageParams) => {
+      // Handle case where channelId might be empty and manualChannelId is provided
+      const channelId = params.channelId || (params as any).manualChannelId
+      return `https://discord.com/api/v10/channels/${channelId}/messages`
+    },
     method: 'POST',
     headers: (params: DiscordSendMessageParams) => {
       const headers: Record<string, string> = {
