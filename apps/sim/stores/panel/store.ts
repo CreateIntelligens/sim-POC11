@@ -1,8 +1,8 @@
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { devtools, persist } from 'zustand/middleware'
 import type { PanelStore, PanelTab } from '@/stores/panel/types'
 
-export const usePanelStore = create<PanelStore>()(
+export const usePanelStore = createWithEqualityFn<PanelStore>()(
   devtools(
     persist(
       (set) => ({

@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { devtools } from 'zustand/middleware'
 import { createLogger } from '@/lib/logs/console/logger'
 import { generateCreativeWorkflowName } from '@/lib/naming'
@@ -273,7 +273,7 @@ export function hasWorkflowsInitiallyLoaded(): boolean {
 // Track if initial load has happened to prevent premature navigation
 let hasInitiallyLoaded = false
 
-export const useWorkflowRegistry = create<WorkflowRegistry>()(
+export const useWorkflowRegistry = createWithEqualityFn<WorkflowRegistry>()(
   devtools(
     (set, get) => ({
       // Store state

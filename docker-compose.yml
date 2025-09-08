@@ -17,7 +17,7 @@ services:
       context: .
       dockerfile: docker/app.Dockerfile
     # 不需要對外開放 port，只透過 Nginx 訪問
-    command: ["sh", "-c", "cd /app/apps/sim && NODE_ENV=production npm run start"]
+    command: ["sh", "-c", "cd /app/apps/sim && NODE_ENV=production npm start"]
     environment:
       - NODE_ENV=production
       - PORT=${APP_PORT:-3000}

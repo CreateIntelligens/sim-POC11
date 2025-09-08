@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { devtools, persist } from 'zustand/middleware'
 import { redactApiKeys } from '@/lib/utils'
 import type { NormalizedBlockOutput } from '@/executor/types'
@@ -99,7 +99,7 @@ const processSafeStorage = (obj: any): any => {
   return result
 }
 
-export const useConsoleStore = create<ConsoleStore>()(
+export const useConsoleStore = createWithEqualityFn<ConsoleStore>()(
   devtools(
     persist(
       (set, get) => ({

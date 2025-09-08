@@ -1,6 +1,6 @@
 'use client'
 
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { persist } from 'zustand/middleware'
 import { COPILOT_TOOL_IDS } from './constants'
 import type { CopilotMessage, CopilotToolCall } from './types'
@@ -37,7 +37,7 @@ interface PreviewStore {
   scanAndMarkExistingPreviews: (messages: CopilotMessage[]) => void
 }
 
-export const usePreviewStore = create<PreviewStore>()(
+export const usePreviewStore = createWithEqualityFn<PreviewStore>()(
   persist(
     (set, get) => ({
       previews: {},

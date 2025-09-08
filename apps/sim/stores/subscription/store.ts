@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { devtools } from 'zustand/middleware'
 import { DEFAULT_FREE_CREDITS } from '@/lib/billing/constants'
 import { createLogger } from '@/lib/logs/console/logger'
@@ -25,7 +25,7 @@ const defaultUsage: UsageData = {
   lastPeriodCost: 0,
 }
 
-export const useSubscriptionStore = create<SubscriptionStore>()(
+export const useSubscriptionStore = createWithEqualityFn<SubscriptionStore>()(
   devtools(
     (set, get) => ({
       // State

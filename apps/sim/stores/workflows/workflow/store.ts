@@ -1,5 +1,5 @@
 import type { Edge } from 'reactflow'
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { devtools } from 'zustand/middleware'
 import { createLogger } from '@/lib/logs/console/logger'
 import { getBlock } from '@/blocks'
@@ -71,7 +71,7 @@ const createSyncControl = (): SyncControl => ({
   },
 })
 
-export const useWorkflowStore = create<WorkflowStoreWithHistory>()(
+export const useWorkflowStore = createWithEqualityFn<WorkflowStoreWithHistory>()(
   devtools(
     withHistory((set, get) => ({
       ...initialState,

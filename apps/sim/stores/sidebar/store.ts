@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { persist } from 'zustand/middleware'
 
 interface SidebarState {
@@ -8,7 +8,7 @@ interface SidebarState {
   setWorkspaceDropdownOpen: (isOpen: boolean) => void
 }
 
-export const useSidebarStore = create<SidebarState>()(
+export const useSidebarStore = createWithEqualityFn<SidebarState>()(
   persist(
     (set) => ({
       workspaceDropdownOpen: false, // Track if workspace dropdown is open

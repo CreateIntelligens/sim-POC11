@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import type { FilterState, LogLevel, TimeRange, TriggerType } from '@/stores/logs/filters/types'
 
 // Helper functions for URL synchronization
@@ -58,7 +58,7 @@ const timeRangeToURL = (timeRange: TimeRange): string => {
   }
 }
 
-export const useFilterStore = create<FilterState>((set, get) => ({
+export const useFilterStore = createWithEqualityFn<FilterState>((set, get) => ({
   logs: [],
   workspaceId: '',
   timeRange: 'All time',

@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { devtools } from 'zustand/middleware'
 import { getClientTool } from '@/lib/copilot/tools/client/manager'
 import { createLogger } from '@/lib/logs/console/logger'
@@ -99,7 +99,7 @@ function createBatchedUpdater(set: any) {
 /**
  * Optimized diff store with performance enhancements
  */
-export const useWorkflowDiffStore = create<WorkflowDiffState & WorkflowDiffActions>()(
+export const useWorkflowDiffStore = createWithEqualityFn<WorkflowDiffState & WorkflowDiffActions>()(
   devtools(
     (set, get) => {
       // PERFORMANCE OPTIMIZATION: Create batched updater once

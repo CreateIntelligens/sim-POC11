@@ -1,12 +1,12 @@
 import { v4 as uuidv4 } from 'uuid'
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { devtools, persist } from 'zustand/middleware'
 import type { ChatMessage, ChatStore } from '@/stores/panel/chat/types'
 
 // MAX across all workflows
 const MAX_MESSAGES = 50
 
-export const useChatStore = create<ChatStore>()(
+export const useChatStore = createWithEqualityFn<ChatStore>()(
   devtools(
     persist(
       (set, get) => ({

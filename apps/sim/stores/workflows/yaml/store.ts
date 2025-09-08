@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { createWithEqualityFn } from 'zustand/traditional'
 import { devtools } from 'zustand/middleware'
 import { createLogger } from '@/lib/logs/console/logger'
 import { useWorkflowRegistry } from '../registry/store'
@@ -109,7 +109,7 @@ function initializeSubscriptions() {
   })
 }
 
-export const useWorkflowYamlStore = create<WorkflowYamlStore>()(
+export const useWorkflowYamlStore = createWithEqualityFn<WorkflowYamlStore>()(
   devtools(
     (set, get) => ({
       yaml: '',
